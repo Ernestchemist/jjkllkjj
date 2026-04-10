@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HMS Examination Results Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --crimson: #A51C30;
+    --crimson-dark: #8B1525;
+    --crimson-deep: #6B0F1E;
+    --crimson-light: #C5283D;
+    --crimson-mist: #FDF5F6;
+    --white: #FFFFFF;
+    --off-white: #FAFAF8;
+    --grey-100: #F5F4F2;
+    --grey-200: #E8E6E1;
+    --grey-300: #D1CEC7;
+    --grey-400: #9C9890;
+    --grey-500: #6B6860;
+    --grey-700: #3D3B37;
+    --black: #1A1916;
+    --gold: #C9A84C;
+    --gold-light: #E8D08A;
+    --shadow-card: 0 2px 16px rgba(26,25,22,0.08), 0 1px 4px rgba(26,25,22,0.04);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: 16px; -webkit-font-smoothing: antialiased; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background-color: var(--white);
+    color: var(--black);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ═══════════════════════════════════════════
+     TOP NAV BAR  (matches HMS site top strip)
+  ═══════════════════════════════════════════ */
+  .top-utility-bar {
+    background: var(--white);
+    border-bottom: 1px solid var(--grey-200);
+    padding: 8px 40px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .top-utility-bar a {
+    font-size: 12px;
+    color: var(--grey-700);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    transition: color 0.15s;
+  }
+
+  .top-utility-bar a:hover { color: var(--crimson); }
+
+  /* ═══════════════════════════════════════════
+     MAIN HEADER (logo + nav — HMS white style)
+  ═══════════════════════════════════════════ */
+  .site-header {
+    background: var(--white);
+    border-bottom: 3px solid var(--crimson);
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 72px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+
+  .header-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .header-logo-wrap img {
+    height: 52px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  .header-nav {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+  }
+
+  .header-nav a {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--grey-700);
+    text-decoration: none;
+    letter-spacing: 0.02em;
+    padding-bottom: 4px;
+    border-bottom: 2px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+  }
+
+  .header-nav a:hover,
+  .header-nav a.active {
+    color: var(--crimson);
+    border-bottom-color: var(--crimson);
+  }
+
+  /* ═══════════════════════════════════════════
+     CRIMSON HERO BANNER
+  ═══════════════════════════════════════════ */
+  .hero-banner {
+    background: var(--crimson-deep);
+    padding: 36px 40px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light) 50%, var(--gold));
+  }
+
+  .hero-banner::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: rgba(201,168,76,0.35);
+  }
+
+  .hero-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .hero-text-block {}
+
+  .hero-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+    opacity: 0.85;
+  }
+
+  .hero-title {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 500;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .hero-subtitle {
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.58);
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hero-date-label {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+
+  .hero-date-value {
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 400;
+  }
+
+  /* ═══════════════════════════════════════════
+     SECURE STATUS BAR
+  ═══════════════════════════════════════════ */
+  .secure-bar {
+    background: var(--grey-700);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 7px 40px;
+  }
+
+  .secure-dot {
+    width: 6px; height: 6px;
+    background: #4CAF50;
+    border-radius: 50%;
+    animation: blink 2.5s ease-in-out infinite;
+  }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+  .secure-text {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+
+  .secure-pipe {
+    width: 1px; height: 10px;
+    background: rgba(255,255,255,0.18);
+  }
+
+  /* ═══════════════════════════════════════════
+     MAIN CONTENT AREA
+  ═══════════════════════════════════════════ */
+  .main-content {
+    flex: 1;
+    background: var(--grey-100);
+    padding: 40px 40px 60px;
+  }
+
+  .content-inner {
+    max-width: 1000px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ═══════════════════════════════════════════
+     CARDS
+  ═══════════════════════════════════════════ */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--grey-200);
+    border-radius: 0;
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .card.visible { opacity: 1; transform: translateY(0); }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 28px;
+    background: var(--off-white);
+    border-bottom: 1px solid var(--grey-200);
+  }
+
+  .card-rule {
+    width: 3px; height: 16px;
+    background: var(--crimson);
+    flex-shrink: 0;
+  }
+
+  .card-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+  }
+
+  .card-body { padding: 28px; }
+
+  /* ═══════════════════════════════════════════
+     CANDIDATE GRID
+  ═══════════════════════════════════════════ */
+  .candidate-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px 40px;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.span2 { grid-column: 1 / -1; }
+
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--grey-400);
+  }
+
+  .field-value {
+    font-family: 'EB Garamond', serif;
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--black);
+    line-height: 1.2;
+  }
+
+  .field-value.code {
+    font-family: 'Source Sans 3', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--crimson-dark);
+  }
+
+  .official-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 16px;
+    border: 1.5px solid var(--crimson);
+    color: var(--crimson);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .stamp-dot {
+    width: 5px; height: 5px;
+    background: var(--crimson);
+    border-radius: 50%;
+  }
+
+  /* ═══════════════════════════════════════════
+     ASSESSMENT TABLE
+  ═══════════════════════════════════════════ */
+  .assessment-table { width: 100%; border-collapse: collapse; }
+
+  .assessment-table thead tr { background: #2B2A27; }
+
+  .assessment-table thead th {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.65);
+    padding: 13px 22px;
+    text-align: left;
+  }
+
+  .assessment-table thead th:last-child { text-align: center; }
+
+  .assessment-table tbody tr {
+    border-bottom: 1px solid var(--grey-200);
+    transition: background 0.15s;
+  }
+
+  .assessment-table tbody tr:last-child { border-bottom: none; }
+  .assessment-table tbody tr:hover { background: var(--crimson-mist); }
+  .assessment-table td { padding: 15px 22px; vertical-align: middle; }
+
+  .td-area {
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--black);
+    white-space: nowrap;
+  }
+
+  .td-domain {
+    font-size: 13px;
+    color: var(--grey-500);
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .td-result { text-align: center; }
+
+  .pass-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 14px;
+    background: rgba(76,175,80,0.07);
+    border: 1px solid rgba(76,175,80,0.4);
+    color: #2E7D32;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .pass-badge::before { content: '\2713'; font-size: 10px; }
+
+  /* ═══════════════════════════════════════════
+     OUTCOME PANEL
+  ═══════════════════════════════════════════ */
+  .outcome-panel {
+    background: var(--crimson-deep);
+    border-top: 3px solid var(--gold);
+    border-bottom: 3px solid var(--gold);
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.55s ease 0.25s, transform 0.55s ease 0.25s;
+  }
+
+  .outcome-panel.visible { opacity: 1; transform: translateY(0); }
+
+  .outcome-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(135deg,
+      rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px,
+      transparent 1px, transparent 14px);
+    pointer-events: none;
+  }
+
+  .outcome-inner {
+    padding: 44px 40px;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+  }
+
+  .outcome-eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 20px;
+    opacity: 0.8;
+  }
+
+  .outcome-headline {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(30px, 5vw, 46px);
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: 0.05em;
+    line-height: 1.1;
+  }
+
+  .outcome-headline .pass-word {
+    color: var(--gold-light);
+  }
+
+  .outcome-divider {
+    width: 56px; height: 1px;
+    background: rgba(201,168,76,0.45);
+    margin: 22px auto;
+  }
+
+  .outcome-statement {
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.72);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+    letter-spacing: 0.02em;
+  }
+
+  /* ═══════════════════════════════════════════
+     NOTES
+  ═══════════════════════════════════════════ */
+  .notes-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+
+  .notes-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--grey-700);
+    line-height: 1.65;
+    font-weight: 300;
+  }
+
+  .note-bullet {
+    width: 16px; height: 16px;
+    background: var(--crimson-mist);
+    border: 1px solid rgba(165,28,48,0.35);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .note-bullet::after {
+    content: '\2013';
+    font-size: 10px;
+    color: var(--crimson);
+    font-weight: 700;
+  }
+
+  /* ═══════════════════════════════════════════
+     FOOTER  (matches HMS website footer)
+  ═══════════════════════════════════════════ */
+  .site-footer {
+    background: var(--white);
+    border-top: 1px solid var(--grey-200);
+    padding: 40px 40px 0;
+    opacity: 0;
+    transition: opacity 0.5s ease 0.4s;
+  }
+
+  .site-footer.visible { opacity: 1; }
+
+  .footer-top {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 40px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--grey-200);
+  }
+
+  .footer-logo-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 200px;
+  }
+
+  .footer-logo-col img {
+    height: 40px;
+    width: auto;
+    object-fit: contain;
+    object-position: left;
+  }
+
+  .footer-address {
+    font-size: 13px;
+    color: var(--grey-500);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .footer-links-grid {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+
+  .footer-links-col { display: flex; flex-direction: column; gap: 10px; }
+
+  .footer-links-col a {
+    font-size: 13px;
+    color: var(--grey-700);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.15s;
+  }
+
+  .footer-links-col a:hover { color: var(--crimson); }
+
+  .footer-links-col a::after {
+    content: '\203A';
+    color: var(--crimson);
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .footer-social {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .social-icons {
+    display: flex;
+    gap: 16px;
+  }
+
+  .social-icon {
+    width: 28px; height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--grey-500);
+    font-size: 15px;
+    text-decoration: none;
+    transition: color 0.15s;
+    font-weight: 700;
+    font-family: serif;
+  }
+
+  .social-icon:hover { color: var(--crimson); }
+
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 16px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+  }
+
+  .footer-copyright {
+    font-size: 12px;
+    color: var(--grey-400);
+    letter-spacing: 0.02em;
+  }
+
+  /* ═══════════════════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════════════════ */
+  @media (max-width: 768px) {
+    .site-header { padding: 0 20px; }
+    .header-nav { display: none; }
+    .top-utility-bar { display: none; }
+    .hero-banner { padding: 28px 20px; }
+    .hero-meta { display: none; }
+    .main-content { padding: 24px 20px 48px; }
+    .card-body { padding: 20px; }
+    .candidate-grid { grid-template-columns: 1fr; }
+    .field.span2 { grid-column: 1; }
+    .assessment-table thead th:nth-child(2),
+    .assessment-table td:nth-child(2) { display: none; }
+    .outcome-inner { padding: 32px 20px; }
+    .footer-top { flex-direction: column; }
+    .footer-social { align-items: flex-start; }
+    .footer-links-grid { gap: 28px; }
+    .site-footer { padding: 28px 20px 0; }
+    .secure-bar { padding: 7px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP UTILITY BAR -->
+<div class="top-utility-bar">
+  <a href="#">Teaching Hospitals &amp; Affiliates</a>
+  <a href="#">Departments &amp; Offices</a>
+  <a href="#">Academic Registry</a>
+</div>
+
+<!-- MAIN HEADER WITH LOGO -->
+<header class="site-header">
+  <div class="header-logo-wrap">
+    <img src="harvard logo.png" alt="Harvard Medical School">
+  </div>
+  <nav class="header-nav">
+    <a href="#">Education &amp; Admissions</a>
+    <a href="#">Student Records</a>
+    <a href="#">Examinations</a>
+    <a href="#" class="active">Results Portal</a>
+    <a href="#">About HMS</a>
+  </nav>
+</header>
+
+<!-- HERO BANNER -->
+<div class="hero-banner">
+  <div class="hero-inner">
+    <div class="hero-text-block">
+      <div class="hero-eyebrow">Secure Academic Portal &middot; Session Authenticated</div>
+      <h1 class="hero-title">Examination Results Portal</h1>
+      <p class="hero-subtitle">Official Candidate Outcome Statement</p>
+    </div>
+    <div class="hero-meta">
+      <span class="hero-date-label">Date Issued</span>
+      <span class="hero-date-value" id="issued-date"></span>
+    </div>
+  </div>
+</div>
+
+<!-- SECURE STATUS BAR -->
+<div class="secure-bar">
+  <div class="secure-dot"></div>
+  <span class="secure-text">Encrypted Connection</span>
+  <div class="secure-pipe"></div>
+  <span class="secure-text">Authenticated Session</span>
+  <div class="secure-pipe"></div>
+  <span class="secure-text">Registry System v4.2</span>
+</div>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+  <div class="content-inner">
+
+    <!-- CANDIDATE RECORD -->
+    <div class="card" id="card-candidate">
+      <div class="card-header">
+        <div class="card-rule"></div>
+        <span class="card-label">Candidate Identification Record</span>
+      </div>
+      <div class="card-body">
+        <div class="candidate-grid">
+          <div class="field">
+            <span class="field-label">Full Name</span>
+            <span class="field-value" id="candidate-name"></span>
+          </div>
+          <div class="field">
+            <span class="field-label">Candidate ID</span>
+            <span class="field-value code" id="candidate-id"></span>
+          </div>
+          <div class="field">
+            <span class="field-label">Programme of Study</span>
+            <span class="field-value" id="candidate-programme"></span>
+          </div>
+          <div class="field">
+            <span class="field-label">Academic Year</span>
+            <span class="field-value" id="candidate-year"></span>
+          </div>
+          <div class="field span2">
+            <span class="field-label">Result Classification</span>
+            <div class="official-stamp">
+              <div class="stamp-dot"></div>
+              <span id="official-status"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ASSESSMENT TABLE -->
+    <div class="card" id="card-assessment">
+      <div class="card-header">
+        <div class="card-rule"></div>
+        <span class="card-label">Academic Assessment Summary</span>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="assessment-table">
+          <thead>
+            <tr>
+              <th>Assessment Area</th>
+              <th>Academic Domain Description</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody id="assessment-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- OUTCOME PANEL -->
+    <div class="outcome-panel" id="card-outcome">
+      <div class="outcome-inner">
+        <p class="outcome-eyebrow">Final Determination &middot; Harvard Medical School Academic Registry</p>
+        <h2 class="outcome-headline">OVERALL RESULT: <span class="pass-word" id="overall-result"></span></h2>
+        <div class="outcome-divider"></div>
+        <p class="outcome-statement" id="outcome-sub-text"></p>
+      </div>
+    </div>
+
+    <!-- ACADEMIC NOTES -->
+    <div class="card" id="card-notes">
+      <div class="card-header">
+        <div class="card-rule"></div>
+        <span class="card-label">Academic Notes &amp; Recommendations</span>
+      </div>
+      <div class="card-body">
+        <ul class="notes-list" id="notes-list"></ul>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- FOOTER — matches HMS website footer structure -->
+<footer class="site-footer" id="site-footer">
+  <div class="footer-top">
+
+    <div class="footer-logo-col">
+      <img src="harvard logo.png" alt="Harvard Medical School">
+      <div class="footer-address">
+        25 Shattuck Street<br>
+        Boston, MA 02115
+      </div>
+    </div>
+
+    <div class="footer-links-grid">
+      <div class="footer-links-col">
+        <a href="#">Mission and Values</a>
+        <a href="#">Privacy Policy</a>
+      </div>
+      <div class="footer-links-col">
+        <a href="#">Digital Accessibility</a>
+        <a href="#">Accessibility</a>
+      </div>
+      <div class="footer-links-col">
+        <a href="#">Contact HMS</a>
+        <a href="#">Jobs</a>
+      </div>
+      <div class="footer-links-col">
+        <a href="#">Harvard Medicine Magazine</a>
+        <a href="#">Alumni</a>
+      </div>
+    </div>
+
+    <div class="footer-social">
+      <div class="social-icons">
+        <a href="#" class="social-icon" title="Facebook">f</a>
+        <a href="#" class="social-icon" title="LinkedIn">in</a>
+        <a href="#" class="social-icon" title="Instagram">&#9312;</a>
+        <a href="#" class="social-icon" title="YouTube">&#9654;</a>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copyright">&copy; 2026 by The President and Fellows of Harvard College</span>
+  </div>
+</footer>
+
+<script>
+  const resultData = {
+    candidate: {
+      name:        "Ernest Owusu",
+      id:          "HMS-2026-0847",
+      programme:   "Medical Sciences (Qualifying Examination)",
+      year:        "2025 \u2013 2026",
+      statusLabel: "OFFICIAL RESULT"
+    },
+    assessments: [
+      {
+        area:   "Biomedical Sciences",
+        domain: "Foundational medical knowledge encompassing anatomy, physiology, biochemistry, and molecular biology.",
+        result: "PASS"
+      },
+      {
+        area:   "Pathophysiology",
+        domain: "Disease mechanisms, systemic pathological processes, and organ-system interrelationships.",
+        result: "PASS"
+      },
+      {
+        area:   "Clinical Disciplines",
+        domain: "Internal medicine, general surgery, paediatrics, obstetrics & gynaecology, and psychiatry.",
+        result: "PASS"
+      },
+      {
+        area:   "Clinical Reasoning",
+        domain: "Diagnostic interpretation, evidence-based case analysis, and clinical decision-making frameworks.",
+        result: "PASS"
+      }
+    ],
+    outcome: {
+      result:  "PASS",
+      statement: "Ernest Owusu has demonstrated the requisite academic competency and is hereby deemed eligible to undertake the rigorous clinical studies of the medical programme."
+    },
+    notes: [
+      "Performance meets the established clinical competency standards as defined by the HMS Qualifying Examination Board.",
+      "The student demonstrates sound integration of biomedical science and clinical reasoning principles across all assessed domains.",
+      "No academic deficiencies have been recorded in this examination cycle.",
+      "Recommendation: The student is fully eligible to progress to the clinical studies phase of the Harvard Medical School programme."
+    ]
+  };
+
+  function formatDate() {
+    return new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function populatePage(data) {
+    document.getElementById('issued-date').textContent         = formatDate();
+    document.getElementById('candidate-name').textContent      = data.candidate.name;
+    document.getElementById('candidate-id').textContent        = data.candidate.id;
+    document.getElementById('candidate-programme').textContent = data.candidate.programme;
+    document.getElementById('candidate-year').textContent      = data.candidate.year;
+    document.getElementById('official-status').textContent     = data.candidate.statusLabel;
+    document.getElementById('overall-result').textContent      = data.outcome.result;
+    document.getElementById('outcome-sub-text').textContent    = data.outcome.statement;
+
+    var tbody = document.getElementById('assessment-tbody');
+    data.assessments.forEach(function(row) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td class="td-area">' + row.area + '</td>' +
+        '<td class="td-domain">' + row.domain + '</td>' +
+        '<td class="td-result"><span class="pass-badge">' + row.result + '</span></td>';
+      tbody.appendChild(tr);
+    });
+
+    var notesList = document.getElementById('notes-list');
+    data.notes.forEach(function(note) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="note-bullet"></span><span>' + note + '</span>';
+      notesList.appendChild(li);
+    });
+  }
+
+  function animateIn() {
+    var items = [
+      { id: 'card-candidate',  delay: 0   },
+      { id: 'card-assessment', delay: 100 },
+      { id: 'card-outcome',    delay: 220 },
+      { id: 'card-notes',      delay: 340 },
+      { id: 'site-footer',     delay: 440 }
+    ];
+    items.forEach(function(item) {
+      setTimeout(function() {
+        var el = document.getElementById(item.id);
+        if (el) el.classList.add('visible');
+      }, item.delay);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    populatePage(resultData);
+    requestAnimationFrame(function() { setTimeout(animateIn, 60); });
+  });
+</script>
+</body>
+</html>
